@@ -1,0 +1,42 @@
+{
+  "name": "motion-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MOTION Studio : montage vidéo, motion design, vidéos complètes et sites 3D, en local sur ton PC.",
+  "scripts": {
+    "dev": "concurrently -k -n serveur,ui \"tsx watch server/index.ts\" \"vite\"",
+    "build": "vite build",
+    "start": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "sons": "tsx scripts/generer-sons.ts",
+    "remotion": "remotion studio src/remotion/index.ts"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^5.3.0",
+    "@remotion/bundler": "^4.0.548",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/install-whisper-cpp": "^4.0.548",
+    "@remotion/player": "^4.0.548",
+    "@remotion/renderer": "^4.0.548",
+    "capcut-cli": "^0.38.0",
+    "express": "^4.22.3",
+    "ffmpeg-static": "^5.3.0",
+    "multer": "^2.5.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.548",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.25",
+    "@types/multer": "^1.4.13",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.2.5",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
