@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {AbsoluteFill, Audio, OffthreadVideo, Sequence, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import '@fontsource/poppins/600.css';
-import '@fontsource/poppins/800.css';
+import {brandOf} from './fonts';
+import {Layers} from './Layers';
 import {computePlan, Group, Plan, zoomAt} from '../shared/plan';
 import {MontageSettings, Project} from '../shared/types';
 
@@ -29,7 +29,7 @@ export const Montage: React.FC<MontageProps> = ({project, mediaBase}) => {
   if (!project.clips.length) {
     return (
       <AbsoluteFill style={{background: '#0d0e11', color: '#9aa1ad', fontFamily: FONT, fontSize: 48, alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 80}}>
-        Importe un rush pour commencer
+        {project.kind === 'motion' ? 'Importe ta vidéo montée pour commencer' : 'Importe un rush pour commencer'}
       </AbsoluteFill>
     );
   }
@@ -56,6 +56,7 @@ export const Montage: React.FC<MontageProps> = ({project, mediaBase}) => {
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%)'}} />
       {st.subtitles ? <Subtitles plan={plan} t={t} frame={frame} st={st} /> : null}
+      {project.layers?.length ? <Layers layers={project.layers} brand={brandOf(project.brand)} mediaBase={mediaBase} /> : null}
       {plan.sfx.map((h, i) => (
         <Sequence key={`sfx${i}`} from={Math.round(h.at * fps)} durationInFrames={Math.round(fps * 1.2)}>
           <Audio src={`${mediaBase}/sons/${h.kind}.wav`} volume={st.sfxVolume * (h.kind === 'pop' ? 0.7 : 1)} />

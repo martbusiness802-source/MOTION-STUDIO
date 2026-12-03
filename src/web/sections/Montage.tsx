@@ -36,7 +36,7 @@ export const MontageSection: React.FC = () => {
   const saveT = useRef<number>();
 
   const loadList = useCallback(async () => {
-    const list = await api.projects();
+    const list = (await api.projects()).filter((x) => (x.kind ?? 'montage') === 'montage');
     setProjects(list);
     return list;
   }, []);

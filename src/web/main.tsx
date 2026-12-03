@@ -4,6 +4,8 @@ import './styles.css';
 import {MontageSection} from './sections/Montage';
 import {CapCutSection} from './sections/CapCut';
 import {Bientot} from './sections/Bientot';
+import {MotionSection} from './sections/Motion';
+import {CreationSection} from './sections/Creation';
 
 const I: Record<string, string> = {
   cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',
@@ -15,8 +17,8 @@ const I: Record<string, string> = {
 
 const SECTIONS = [
   {id: 'montage', n: 'Montage vidéo', i: 'cut'},
-  {id: 'motion', n: 'Motion sur vidéo', i: 'mo', soon: true},
-  {id: 'creation', n: 'Vidéo complète', i: 'film', soon: true},
+  {id: 'motion', n: 'Motion sur vidéo', i: 'mo'},
+  {id: 'creation', n: 'Vidéo complète', i: 'film'},
   {id: 'sites', n: 'Sites 3D', i: 'cube', soon: true},
   {id: 'capcut', n: 'Pont CapCut', i: 'cc'},
 ] as const;
@@ -58,7 +60,9 @@ const App = () => {
       <main>
         {sec === 'montage' ? <MontageSection /> : null}
         {sec === 'capcut' ? <CapCutSection /> : null}
-        {sec === 'motion' || sec === 'creation' || sec === 'sites' ? <Bientot id={sec} /> : null}
+        {sec === 'motion' ? <MotionSection /> : null}
+        {sec === 'creation' ? <CreationSection /> : null}
+        {sec === 'sites' ? <Bientot id={sec} /> : null}
       </main>
     </div>
   );

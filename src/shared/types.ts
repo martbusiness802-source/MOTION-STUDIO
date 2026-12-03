@@ -51,8 +51,92 @@ export type MontageSettings = {
   capcutTransition: string;
 };
 
+export type Kind = 'montage' | 'motion' | 'creation';
+
+/** Charte graphique : couleurs et police utilisées par les calques et les scènes. */
+export type Brand = {name: string; primary: string; ink: string; light: string; font: FontName; logo?: string};
+export type FontName = 'Poppins' | 'Montserrat' | 'Bebas Neue' | 'Inter';
+export const FONTS: FontName[] = ['Poppins', 'Montserrat', 'Bebas Neue', 'Inter'];
+
+export const BRANDS: Brand[] = [
+  {name: 'MOTION', primary: '#FF5A1F', ink: '#141414', light: '#F6EEE3', font: 'Poppins'},
+  {name: 'Chariow', primary: '#FFCC00', ink: '#1C1E21', light: '#FFFFFF', font: 'Poppins'},
+  {name: 'Néon', primary: '#8B6CFF', ink: '#0D0E11', light: '#EEF0F4', font: 'Montserrat'},
+  {name: 'Impact', primary: '#FFD23F', ink: '#111111', light: '#FFFFFF', font: 'Bebas Neue'},
+];
+
+export type SoundName = '' | 'whoosh' | 'pop' | 'clic';
+
+/** Calque animé posé sur une vidéo (section Motion sur vidéo). Temps en secondes, position 0 à 1. */
+export type Layer = {
+  id: string;
+  type: 'titre' | 'bandeau' | 'callout' | 'compteur' | 'texte' | 'fin';
+  start: number;
+  duration: number;
+  x: number;
+  y: number;
+  text: string;
+  text2: string;
+  /** Compteur : valeur de départ et d'arrivée. */
+  from: number;
+  to: number;
+  sound: SoundName;
+};
+
+export const LAYER_TYPES: {type: Layer['type']; name: string; hint: string}[] = [
+  {type: 'titre', name: 'Titre cinétique', hint: 'Gros titre qui sort du flou, mot par mot'},
+  {type: 'bandeau', name: 'Bandeau nom', hint: 'Nom + fonction en bas de l’écran'},
+  {type: 'callout', name: 'Call-out flèche', hint: 'Cercle + flèche qui pointent un endroit'},
+  {type: 'compteur', name: 'Compteur', hint: 'Un chiffre qui défile jusqu’à sa valeur'},
+  {type: 'texte', name: 'Bulle de texte', hint: 'Carte de texte qui rebondit'},
+  {type: 'fin', name: 'Écran de fin', hint: 'Marque + appel à l’action'},
+];
+
+/** Une scène de la vidéo complète, calée sur la voix off. */
+export type Scene = {
+  id: string;
+  type: 'accroche' | 'texte' | 'liste' | 'chiffre' | 'image' | 'fin';
+  /** Phrase du script dite pendant la scène. */
+  line: string;
+  /** Texte affiché (vide = la phrase dite). */
+  title: string;
+  items: string[];
+  number: number;
+  suffix: string;
+  image?: string;
+  bg: 'couleur' | 'sombre' | 'clair';
+  /** Début et fin en secondes (calés sur la voix off, ou estimés sans voix). */
+  start: number;
+  end: number;
+  /** Instant (depuis le début de la scène) où chaque mot de la phrase est dit. */
+  times?: number[];
+};
+
+export const SCENE_TYPES: {type: Scene['type']; name: string}[] = [
+  {type: 'accroche', name: 'Accroche'},
+  {type: 'texte', name: 'Texte cinétique'},
+  {type: 'liste', name: 'Liste'},
+  {type: 'chiffre', name: 'Chiffre clé'},
+  {type: 'image', name: 'Image / capture'},
+  {type: 'fin', name: 'Écran de fin'},
+];
+
+export type CreationDoc = {
+  script: string;
+  voice?: {file: string; name: string; duration: number; words?: Word[]};
+  scenes: Scene[];
+  /** Storyboard validé : le rendu final est débloqué. */
+  approved: boolean;
+  cta: string;
+  contact: string;
+};
+
 export type Project = {
   id: string;
+  kind?: Kind;
+  brand?: Brand;
+  layers?: Layer[];
+  creation?: CreationDoc;
   name: string;
   createdAt: string;
   updatedAt: string;

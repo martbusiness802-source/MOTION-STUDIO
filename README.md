@@ -20,8 +20,8 @@ Tes projets sont rangés dans `%USERPROFILE%\MOTION-Studio\projets\<projet>\` (r
 |---|---|
 | Montage vidéo | Prête : import de rushs, transcription mot à mot, coupe des blancs et des « euh », montage par le texte (clic sur un mot pour le couper), sous-titres animés (Impact, Karaoké, Minimal), zooms automatiques, sons calés, musique, aperçu en direct, export MP4 9:16 / 16:9 / 1:1 en 30 ou 60 i/s. |
 | Pont CapCut | Prêt : liste tes projets CapCut, importe leurs rushs, et envoie un montage vers CapCut comme brouillon modifiable (coupes, sous-titres, musique, transition CapCut au choix). |
-| Motion sur vidéo | Prochaine étape |
-| Vidéo complète | Prochaine étape |
+| Motion sur vidéo | Prête : tu importes une vidéo finie et tu poses des calques animés (titre cinétique, bandeau nom, call-out flèche, compteur, bulle de texte, écran de fin) avec charte graphique (couleurs, police) et son d'entrée. Sous-titres auto en option. |
+| Vidéo complète | Prête : script → scènes automatiques (accroche, texte cinétique, liste, chiffre clé, image, écran de fin) → voix off calée au mot près → storyboard à valider → rendu 9:16, 16:9 et 1:1. |
 | Sites 3D | Prochaine étape |
 
 ## CapCut : ce qui est possible, et ce qui ne l'est pas

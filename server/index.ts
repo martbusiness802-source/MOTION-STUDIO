@@ -8,9 +8,10 @@ import {PORT, ROOT, WORKSPACE, BASE_URL} from './config';
 import {createProject, deleteProject, getJob, listJobs, listProjects, mediaDir, readProject, saveProject, startJob} from './store';
 import {probe} from './media';
 import {transcribeFile} from './transcribe';
-import {renderMontage} from './render';
+import {renderProject} from './render';
+import {retime} from '../src/shared/scenes';
 import {catalog, draftsRoot, exportToCapCut, getDraft, listDrafts} from './capcut';
-import {Clip, Project} from '../src/shared/types';
+import {Clip, Format, Project} from '../src/shared/types';
 
 const app = express();
 app.use(express.json({limit: '20mb'}));
@@ -51,7 +52,7 @@ const addClip = async (project: Project, file: string, name: string): Promise<Cl
 
 // ---------- projets ----------
 app.get('/api/projects', wrap(() => listProjects()));
-app.post('/api/projects', wrap((req) => createProject(String(req.body?.name ?? 'Nouveau projet'))));
+app.post('/api/projects', wrap((req) => createProject(String(req.body?.name ?? 'Nouveau projet'), req.body?.kind)));
 app.get('/api/projects/:id', wrap((req) => readProject(req.params.id)));
 app.delete('/api/projects/:id', wrap((req) => (deleteProject(req.params.id), {ok: true})));
 
@@ -63,6 +64,9 @@ app.patch(
     const b = req.body as Partial<Project>;
     if (typeof b.name === 'string') p.name = b.name;
     if (b.settings) p.settings = {...p.settings, ...b.settings};
+    if (b.brand) p.brand = b.brand;
+    if (Array.isArray(b.layers)) p.layers = b.layers;
+    if (b.creation && p.creation) p.creation = {...p.creation, ...b.creation, voice: p.creation.voice};
     if (Array.isArray(b.clips)) {
       const byId = new Map(p.clips.map((c) => [c.id, c]));
       p.clips = b.clips.filter((c) => byId.has(c.id)).map((c) => ({...byId.get(c.id)!, words: c.words ?? byId.get(c.id)!.words}));
@@ -106,11 +110,51 @@ app.post(
   }),
 );
 
+app.post(
+  '/api/projects/:id/voice',
+  upload.single('file'),
+  wrap(async (req) => {
+    const p = readProject(req.params.id);
+    if (!p.creation) throw new Error('Ce projet n’est pas une vidéo complète.');
+    const f = req.file!;
+    const info = await probe(path.join(mediaDir(p.id), f.filename));
+    if (!info.hasAudio) throw new Error('Ce fichier ne contient pas de son.');
+    p.creation.voice = {file: f.filename, name: f.originalname, duration: info.duration};
+    p.creation.approved = false;
+    p.creation.scenes = retime(p.creation);
+    return saveProject(p);
+  }),
+);
+
+app.post(
+  '/api/projects/:id/image',
+  upload.single('file'),
+  wrap((req) => ({file: req.file!.filename})),
+);
+
 // ---------- tâches longues ----------
 app.post(
   '/api/projects/:id/transcribe',
   wrap((req) => {
     const p = readProject(req.params.id);
+    if (p.kind === 'creation') {
+      const v = p.creation?.voice;
+      if (!v) throw new Error('Importe ta voix off avant de la transcrire.');
+      return startJob('transcription', p.id, async (job) => {
+        const words = await transcribeFile(path.join(mediaDir(p.id), v.file), mediaDir(p.id), (m, pr) => {
+          job.message = `Voix off : ${m}`;
+          job.progress = pr ?? 0;
+        });
+        const fresh = readProject(p.id);
+        if (fresh.creation?.voice) {
+          fresh.creation.voice.words = words;
+          fresh.creation.scenes = retime(fresh.creation);
+          fresh.creation.approved = false;
+        }
+        saveProject(fresh);
+        return {ok: true};
+      });
+    }
     const todo = p.clips.filter((c) => req.body?.force || !c.words);
     if (!todo.length) throw new Error('Tous les rushs sont déjà transcrits.');
     return startJob('transcription', p.id, async (job) => {
@@ -133,16 +177,24 @@ app.post(
   '/api/projects/:id/render',
   wrap((req) => {
     const p = readProject(req.params.id);
-    if (!p.clips.length) throw new Error('Importe un rush avant d’exporter.');
+    if (p.kind === 'creation') {
+      if (!p.creation?.scenes.length) throw new Error('Crée les scènes avant d’exporter.');
+      if (!p.creation.approved) throw new Error('Valide le storyboard avant le rendu final.');
+    } else if (!p.clips.length) throw new Error('Importe une vidéo avant d’exporter.');
+    const formats: Format[] = Array.isArray(req.body?.formats) && req.body.formats.length ? req.body.formats : [p.settings.format];
     return startJob('rendu', p.id, async (job) => {
-      const file = await renderMontage(p, (pr, m) => {
-        job.progress = pr;
-        job.message = m;
-      });
-      const fresh = readProject(p.id);
-      fresh.exports.unshift({file, createdAt: new Date().toISOString(), format: p.settings.format});
-      saveProject(fresh);
-      return {file};
+      const files: string[] = [];
+      for (const [i, format] of formats.entries()) {
+        const file = await renderProject(p, format, (pr, m) => {
+          job.progress = (i + pr) / formats.length;
+          job.message = formats.length > 1 ? `${format} : ${m}` : m;
+        });
+        files.push(file);
+        const fresh = readProject(p.id);
+        fresh.exports.unshift({file, createdAt: new Date().toISOString(), format});
+        saveProject(fresh);
+      }
+      return {file: files[0], files};
     });
   }),
 );

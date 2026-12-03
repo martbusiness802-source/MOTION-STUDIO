@@ -1,4 +1,4 @@
-import {Job, Project} from '../shared/types';
+import {Job, Kind, Project} from '../shared/types';
 
 const j = async <T,>(r: Response): Promise<T> => {
   const body = await r.json().catch(() => ({}));
@@ -11,7 +11,7 @@ const send = (method: string, url: string, body?: unknown) =>
 export const api = {
   projects: () => fetch('/api/projects').then((r) => j<Project[]>(r)),
   project: (id: string) => fetch(`/api/projects/${id}`).then((r) => j<Project>(r)),
-  create: (name: string) => send('POST', '/api/projects', {name}).then((r) => j<Project>(r)),
+  create: (name: string, kind: Kind = 'montage') => send('POST', '/api/projects', {name, kind}).then((r) => j<Project>(r)),
   remove: (id: string) => send('DELETE', `/api/projects/${id}`).then((r) => j(r)),
   patch: (id: string, body: Partial<Project>) => send('PATCH', `/api/projects/${id}`, body).then((r) => j<Project>(r)),
   upload: (id: string, files: File[]) => {
@@ -26,7 +26,17 @@ export const api = {
   },
   removeClip: (id: string, clipId: string) => send('DELETE', `/api/projects/${id}/clips/${clipId}`).then((r) => j<Project>(r)),
   transcribe: (id: string, force = false) => send('POST', `/api/projects/${id}/transcribe`, {force}).then((r) => j<Job>(r)),
-  render: (id: string) => send('POST', `/api/projects/${id}/render`, {}).then((r) => j<Job>(r)),
+  render: (id: string, formats?: string[]) => send('POST', `/api/projects/${id}/render`, {formats}).then((r) => j<Job>(r)),
+  voice: (id: string, file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return fetch(`/api/projects/${id}/voice`, {method: 'POST', body: fd}).then((r) => j<Project>(r));
+  },
+  image: (id: string, file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return fetch(`/api/projects/${id}/image`, {method: 'POST', body: fd}).then((r) => j<{file: string}>(r));
+  },
   toCapCut: (id: string) => send('POST', `/api/projects/${id}/capcut`, {}).then((r) => j<Job>(r)),
   job: (id: string) => fetch(`/api/jobs/${id}`).then((r) => j<Job>(r)),
   openFolder: (id: string, exports = false) => send('POST', `/api/projects/${id}/open-folder`, {exports}).then((r) => j(r)),

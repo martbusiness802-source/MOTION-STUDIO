@@ -4,7 +4,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import {BASE_URL, BROWSER, ROOT} from './config';
 import {exportsDir} from './store';
-import {Project} from '../src/shared/types';
+import {Format, Project} from '../src/shared/types';
 
 let bundled: Promise<string> | null = null;
 
@@ -17,14 +17,17 @@ const getBundle = () => {
   return bundled;
 };
 
-export const renderMontage = async (project: Project, onProgress: (p: number, msg: string) => void) => {
+/** Rend un projet (montage, motion ou vidéo complète) dans le format demandé. */
+export const renderProject = async (input: Project, format: Format | undefined, onProgress: (p: number, msg: string) => void) => {
+  const project: Project = format ? {...input, settings: {...input.settings, format}} : input;
+  const id = project.kind === 'creation' ? 'Creation' : 'Montage';
   onProgress(0.01, 'Préparation du rendu…');
   const serveUrl = await getBundle();
   const inputProps = {project, mediaBase: BASE_URL};
-  const composition = await selectComposition({serveUrl, id: 'Montage', inputProps, browserExecutable: BROWSER});
+  const composition = await selectComposition({serveUrl, id, inputProps, browserExecutable: BROWSER});
   fs.mkdirSync(exportsDir(project.id), {recursive: true});
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const name = `montage-${project.settings.format.replace(':', 'x')}-${stamp}.mp4`;
+  const name = `${project.kind ?? 'montage'}-${project.settings.format.replace(':', 'x')}-${stamp}.mp4`;
   await renderMedia({
     serveUrl,
     composition,

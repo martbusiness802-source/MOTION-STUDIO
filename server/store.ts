@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {WORKSPACE} from './config';
-import {defaultSettings, Job, Project} from '../src/shared/types';
+import {BRANDS, defaultSettings, Job, Kind, Project} from '../src/shared/types';
+import {newCreation} from '../src/shared/scenes';
 
 fs.mkdirSync(WORKSPACE, {recursive: true});
 
@@ -26,6 +27,7 @@ export const readProject = (id: string): Project => {
   const p = JSON.parse(fs.readFileSync(file(id), 'utf8')) as Project;
   p.settings = {...defaultSettings(), ...p.settings};
   p.exports ??= [];
+  p.kind ??= 'montage';
   return p;
 };
 
@@ -47,10 +49,18 @@ const slug = (s: string) =>
     .replace(/^-|-$/g, '')
     .slice(0, 40) || 'projet';
 
-export const createProject = (name: string): Project => {
+export const createProject = (name: string, kind: Kind = 'montage'): Project => {
   const id = `${slug(name)}-${crypto.randomBytes(3).toString('hex')}`;
   const now = new Date().toISOString();
-  return saveProject({id, name: name || 'Nouveau projet', createdAt: now, updatedAt: now, clips: [], settings: defaultSettings(), exports: []});
+  const settings = defaultSettings();
+  const p: Project = {id, kind, name: name || 'Nouveau projet', createdAt: now, updatedAt: now, clips: [], settings, exports: [], brand: BRANDS[0]};
+  if (kind === 'motion') {
+    // Vidéo déjà montée : on ne coupe rien, on habille.
+    Object.assign(settings, {cutSilences: false, removeFillers: false, zooms: false, sfx: false, subtitles: false});
+    p.layers = [];
+  }
+  if (kind === 'creation') p.creation = newCreation();
+  return saveProject(p);
 };
 
 export const deleteProject = (id: string) => fs.rmSync(projectDir(id), {recursive: true, force: true});
