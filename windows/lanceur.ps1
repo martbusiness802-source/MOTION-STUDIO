@@ -36,7 +36,8 @@ if (-not (Test-Up)) {
   $splash = Show-Splash 'Démarrage…'
   # Mise à jour silencieuse (ignorée si pas d'internet).
   $before = (git rev-parse HEAD 2>$null)
-  git pull --ff-only -q 2>$null | Out-Null
+  git fetch -q origin main 2>$null | Out-Null
+  if ($LASTEXITCODE -eq 0) { git reset -q --hard origin/main 2>$null | Out-Null }
   $after = (git rev-parse HEAD 2>$null)
   if ($before -ne $after -or -not (Test-Path 'node_modules\ffmpeg-static\ffmpeg.exe') -or -not (Test-Path 'dist\web\index.html')) {
     $splash.Controls[0].Text = "MOTION Studio`n`nMise à jour en cours…`n(une à deux minutes)"; [Windows.Forms.Application]::DoEvents()

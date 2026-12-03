@@ -27,7 +27,10 @@ try {
 
   if (Test-Path (Join-Path $dest '.git')) {
     Step 'Mise à jour de MOTION Studio'
-    git -C $dest pull --ff-only | Out-Host
+    # fetch + reset (et non pull) : une copie « modifiée » par erreur ne bloque jamais la mise à jour.
+    git -C $dest fetch origin main | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'La mise à jour depuis GitHub a échoué.' }
+    git -C $dest reset --hard origin/main | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'La mise à jour depuis GitHub a échoué.' }
   } else {
     Step 'Téléchargement de MOTION Studio'
