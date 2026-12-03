@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import {WORKSPACE} from './config';
 import {BRANDS, defaultSettings, Job, Kind, Project} from '../src/shared/types';
 import {newCreation} from '../src/shared/scenes';
+import {newSite} from '../src/shared/site';
 
 fs.mkdirSync(WORKSPACE, {recursive: true});
 
@@ -60,6 +61,7 @@ export const createProject = (name: string, kind: Kind = 'montage'): Project => 
     p.layers = [];
   }
   if (kind === 'creation') p.creation = newCreation();
+  if (kind === 'site') p.site = newSite();
   return saveProject(p);
 };
 

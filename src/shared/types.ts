@@ -51,7 +51,7 @@ export type MontageSettings = {
   capcutTransition: string;
 };
 
-export type Kind = 'montage' | 'motion' | 'creation';
+export type Kind = 'montage' | 'motion' | 'creation' | 'site';
 
 /** Charte graphique : couleurs et police utilisées par les calques et les scènes. */
 export type Brand = {name: string; primary: string; ink: string; light: string; font: FontName; logo?: string};
@@ -131,9 +131,48 @@ export type CreationDoc = {
   contact: string;
 };
 
+/** Site immersif 3D (section « Sites 3D »). */
+export type SiteShape = 'blob' | 'tore' | 'anneaux' | 'cristal' | 'particules' | 'modele';
+export const SITE_SHAPES: {shape: SiteShape; name: string}[] = [
+  {shape: 'blob', name: 'Sphère liquide'},
+  {shape: 'tore', name: 'Tore nœud'},
+  {shape: 'anneaux', name: 'Anneaux en orbite'},
+  {shape: 'cristal', name: 'Cristal'},
+  {shape: 'particules', name: 'Galaxie de particules'},
+  {shape: 'modele', name: 'Mon modèle 3D (.glb)'},
+];
+export type SiteItem = {title: string; text: string; image?: string; value?: string};
+export type SiteSection = {
+  id: string;
+  type: 'services' | 'galerie' | 'chiffres' | 'texte' | 'contact';
+  title: string;
+  text: string;
+  items: SiteItem[];
+};
+export const SITE_SECTION_TYPES: {type: SiteSection['type']; name: string; hint: string}[] = [
+  {type: 'services', name: 'Services', hint: 'Cartes qui arrivent en profondeur'},
+  {type: 'galerie', name: 'Galerie', hint: 'Réalisations en carrousel 3D'},
+  {type: 'chiffres', name: 'Chiffres', hint: 'Compteurs animés'},
+  {type: 'texte', name: 'Texte', hint: 'Bloc de présentation'},
+  {type: 'contact', name: 'Contact', hint: 'Appel à l’action + coordonnées'},
+];
+export type SiteDoc = {
+  title: string;
+  tagline: string;
+  cta: string;
+  ctaLink: string;
+  shape: SiteShape;
+  model?: string;
+  theme: 'sombre' | 'clair';
+  sections: SiteSection[];
+  email: string;
+  phone: string;
+};
+
 export type Project = {
   id: string;
   kind?: Kind;
+  site?: SiteDoc;
   brand?: Brand;
   layers?: Layer[];
   creation?: CreationDoc;

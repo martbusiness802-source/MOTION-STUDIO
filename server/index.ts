@@ -10,6 +10,8 @@ import {probe} from './media';
 import {transcribeFile} from './transcribe';
 import {renderProject} from './render';
 import {retime} from '../src/shared/scenes';
+import {renderSite} from '../src/shared/site';
+import {BRANDS} from '../src/shared/types';
 import {catalog, draftsRoot, exportToCapCut, getDraft, listDrafts} from './capcut';
 import {Clip, Format, Project} from '../src/shared/types';
 
@@ -66,6 +68,7 @@ app.patch(
     if (b.settings) p.settings = {...p.settings, ...b.settings};
     if (b.brand) p.brand = b.brand;
     if (Array.isArray(b.layers)) p.layers = b.layers;
+    if (b.site) p.site = b.site;
     if (b.creation && p.creation) p.creation = {...p.creation, ...b.creation, voice: p.creation.voice};
     if (Array.isArray(b.clips)) {
       const byId = new Map(p.clips.map((c) => [c.id, c]));
@@ -225,6 +228,39 @@ app.post(
   }),
 );
 
+// ---------- sites 3D ----------
+/** Aperçu en direct du site (les images viennent du dossier du projet). */
+app.get('/site/:id/', (req, res) => {
+  try {
+    const p = readProject(req.params.id);
+    if (!p.site) return res.status(404).send('Pas de site dans ce projet');
+    res.type('html').send(renderSite(p.site, p.brand ?? BRANDS[0], `/media/${p.id}/`, '/vendor/three/'));
+  } catch (e) {
+    res.status(404).send((e as Error).message);
+  }
+});
+
+/** Écrit le site prêt à mettre en ligne : site/index.html + site/assets/. */
+app.post(
+  '/api/projects/:id/site-export',
+  wrap((req) => {
+    const p = readProject(req.params.id);
+    if (!p.site) throw new Error('Ce projet n’est pas un site.');
+    const dir = path.join(mediaDir(p.id), 'site');
+    fs.rmSync(dir, {recursive: true, force: true});
+    fs.mkdirSync(path.join(dir, 'assets'), {recursive: true});
+    const files = [p.site.model, ...p.site.sections.flatMap((s) => s.items.map((i) => i.image))].filter((f): f is string => Boolean(f));
+    for (const f of files) {
+      const src = path.join(mediaDir(p.id), f);
+      if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dir, 'assets', f));
+    }
+    fs.writeFileSync(path.join(dir, 'index.html'), renderSite(p.site, p.brand ?? BRANDS[0], 'assets/'));
+    const cmd = process.platform === 'win32' ? `explorer "${dir}"` : process.platform === 'darwin' ? `open "${dir}"` : `xdg-open "${dir}"`;
+    if (req.body?.open !== false) exec(cmd);
+    return {dir, files: files.length + 1};
+  }),
+);
+
 // ---------- pont CapCut ----------
 app.get('/api/capcut/drafts', wrap(() => listDrafts()));
 app.get('/api/capcut/catalog', wrap(() => catalog()));
@@ -257,12 +293,13 @@ app.get('/media/:id/*', (req, res) => {
     res.status(404).end();
   }
 });
+app.use('/vendor/three', express.static(path.join(ROOT, 'node_modules', 'three')));
 app.use('/sons', express.static(path.join(ROOT, 'public', 'sons'), {setHeaders: (r) => r.setHeader('Access-Control-Allow-Origin', '*')}));
 
 const web = path.join(ROOT, 'dist', 'web');
 if (fs.existsSync(web)) {
   app.use(express.static(web));
-  app.get(/^\/(?!api|media|sons).*/, (_req, res) => res.sendFile(path.join(web, 'index.html')));
+  app.get(/^\/(?!api|media|sons|vendor|site\/).*/, (_req, res) => res.sendFile(path.join(web, 'index.html')));
 }
 
 app.listen(PORT, () => {

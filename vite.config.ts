@@ -8,6 +8,6 @@ export default defineConfig({
   build: {outDir: 'dist/web', emptyOutDir: true},
   server: {
     port: 5173,
-    proxy: {'/api': api, '/media': api, '/sons': api},
+    proxy: {'/api': api, '/media': api, '/sons': api, '/site': api},
   },
 });

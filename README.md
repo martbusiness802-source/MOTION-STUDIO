@@ -3,16 +3,18 @@
 Ta plateforme de création : montage vidéo, motion design, vidéos complètes et sites 3D.
 Tout tourne sur ton PC : tes rushs ne partent sur aucun serveur.
 
-## Lancer
+## Installer (une seule fois)
 
-1. Installe **Node.js LTS** (https://nodejs.org) si ce n'est pas déjà fait.
-2. Double-clique sur **`Lancer MOTION Studio.bat`**.
-   La première fois, il installe tout (quelques minutes), puis ouvre http://localhost:3210 dans ton navigateur.
+1. Double-clique sur **`Installer MOTION Studio.cmd`**.
+   Il installe ce qui manque (Git, Node.js), télécharge MOTION Studio depuis GitHub
+   (une fenêtre GitHub peut s'ouvrir la première fois : connecte-toi), puis crée l'icône **MOTION Studio** sur le bureau.
+2. Ensuite, double-clique simplement sur l'icône **MOTION Studio** du bureau.
+   L'application s'ouvre dans sa propre fenêtre et **se met à jour toute seule** à chaque lancement.
+   Quand tu fermes la fenêtre, tout s'arrête.
 
-La première transcription télécharge aussi le moteur whisper.cpp et le modèle « small » (environ 500 Mo, une seule fois),
-rangés dans `%USERPROFILE%\MOTION-Studio\outils`.
-
-Tes projets sont rangés dans `%USERPROFILE%\MOTION-Studio\projets\<projet>\` (rushs dans `media\`, vidéos finies dans `media\exports\`).
+L'application est installée dans `%LOCALAPPDATA%\MOTION-Studio\app`, et tes projets restent dans `%USERPROFILE%\MOTION-Studio\projets`.
+La première transcription télécharge le moteur whisper.cpp et le modèle « small » (environ 500 Mo, une seule fois),
+rangés dans `%USERPROFILE%\MOTION-Studio\outils`. En cas de souci, les journaux sont dans `%LOCALAPPDATA%\MOTION-Studio\`.
 
 ## Sections
 
@@ -22,7 +24,7 @@ Tes projets sont rangés dans `%USERPROFILE%\MOTION-Studio\projets\<projet>\` (r
 | Pont CapCut | Prêt : liste tes projets CapCut, importe leurs rushs, et envoie un montage vers CapCut comme brouillon modifiable (coupes, sous-titres, musique, transition CapCut au choix). |
 | Motion sur vidéo | Prête : tu importes une vidéo finie et tu poses des calques animés (titre cinétique, bandeau nom, call-out flèche, compteur, bulle de texte, écran de fin) avec charte graphique (couleurs, police) et son d'entrée. Sous-titres auto en option. |
 | Vidéo complète | Prête : script → scènes automatiques (accroche, texte cinétique, liste, chiffre clé, image, écran de fin) → voix off calée au mot près → storyboard à valider → rendu 9:16, 16:9 et 1:1. |
-| Sites 3D | Prochaine étape |
+| Sites 3D | Prête : accueil avec objet 3D qui voyage au défilement (sphère liquide, tore, anneaux, cristal, galaxie de particules ou ton modèle Blender .glb), sections services, galerie, chiffres, texte et contact, aperçu ordinateur / téléphone, export d'un dossier prêt à mettre en ligne (Netlify Drop, Vercel). |
 
 ## CapCut : ce qui est possible, et ce qui ne l'est pas
 

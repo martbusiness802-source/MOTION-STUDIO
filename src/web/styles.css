@@ -107,3 +107,5 @@ th{color:var(--mute);font-weight:500}
 .frame-card .tc{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
 .frame-card .line{font-size:12px;line-height:1.35}
 @media(max-width:800px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.clip.sel{outline:1.5px solid var(--acc)}
+a.b{text-decoration:none;color:inherit;display:inline-flex;align-items:center}

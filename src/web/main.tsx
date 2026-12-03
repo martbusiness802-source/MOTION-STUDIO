@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import './styles.css';
 import {MontageSection} from './sections/Montage';
 import {CapCutSection} from './sections/CapCut';
-import {Bientot} from './sections/Bientot';
+import {SitesSection} from './sections/Sites';
 import {MotionSection} from './sections/Motion';
 import {CreationSection} from './sections/Creation';
 
@@ -19,7 +19,7 @@ const SECTIONS = [
   {id: 'montage', n: 'Montage vidéo', i: 'cut'},
   {id: 'motion', n: 'Motion sur vidéo', i: 'mo'},
   {id: 'creation', n: 'Vidéo complète', i: 'film'},
-  {id: 'sites', n: 'Sites 3D', i: 'cube', soon: true},
+  {id: 'sites', n: 'Sites 3D', i: 'cube'},
   {id: 'capcut', n: 'Pont CapCut', i: 'cc'},
 ] as const;
 
@@ -48,8 +48,7 @@ const App = () => {
           <button key={s.id} className={`nav ${sec === s.id ? 'on' : ''}`} onClick={() => (location.hash = s.id)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{__html: I[s.i]}} />
             {s.n}
-            {'soon' in s ? <small>bientôt</small> : null}
-          </button>
+                      </button>
         ))}
         <div className="foot">
           Tout tourne sur ton PC
@@ -62,7 +61,7 @@ const App = () => {
         {sec === 'capcut' ? <CapCutSection /> : null}
         {sec === 'motion' ? <MotionSection /> : null}
         {sec === 'creation' ? <CreationSection /> : null}
-        {sec === 'sites' ? <Bientot id={sec} /> : null}
+        {sec === 'sites' ? <SitesSection /> : null}
       </main>
     </div>
   );

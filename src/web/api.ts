@@ -40,6 +40,7 @@ export const api = {
   toCapCut: (id: string) => send('POST', `/api/projects/${id}/capcut`, {}).then((r) => j<Job>(r)),
   job: (id: string) => fetch(`/api/jobs/${id}`).then((r) => j<Job>(r)),
   openFolder: (id: string, exports = false) => send('POST', `/api/projects/${id}/open-folder`, {exports}).then((r) => j(r)),
+  siteExport: (id: string) => send('POST', `/api/projects/${id}/site-export`, {}).then((r) => j<{dir: string}>(r)),
   drafts: () => fetch('/api/capcut/drafts').then((r) => j<DraftList>(r)),
   catalog: () => fetch('/api/capcut/catalog').then((r) => j<Catalog>(r)),
   importDraft: (folder: string) => send('POST', '/api/capcut/import', {folder}).then((r) => j<Project>(r)),
