@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {AbsoluteFill, Audio, OffthreadVideo, Sequence, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, getRemotionEnvironment, OffthreadVideo, Sequence, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {brandOf} from './fonts';
 import {Layers} from './Layers';
 import {computePlan, Group, Plan, zoomAt} from '../shared/plan';
@@ -45,7 +45,7 @@ export const Montage: React.FC<MontageProps> = ({project, mediaBase}) => {
           return (
             <Sequence key={i} from={from} durationInFrames={to - from} premountFor={Math.round(fps)}>
               <OffthreadVideo
-                src={media(clip.file)}
+                src={media(clip.proxy && !getRemotionEnvironment().isRendering ? clip.proxy : clip.file)}
                 trimBefore={Math.round(s.from * fps)}
                 style={{width: '100%', height: '100%', objectFit: 'cover'}}
                 pauseWhenBuffering

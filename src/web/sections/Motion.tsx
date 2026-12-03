@@ -5,7 +5,7 @@ import {Montage} from '../../remotion/Montage';
 import {brandOf} from '../../remotion/fonts';
 import {computePlan} from '../../shared/plan';
 import {Format, Layer, LAYER_TYPES, SoundName} from '../../shared/types';
-import {api, fmt} from '../api';
+import {api, fmt, importClips} from '../api';
 import {BrandEditor, Drop, Exports, Jobs, Num, ProjectName, ProjectPicker, useProjectState} from '../common';
 
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -100,7 +100,7 @@ export const MotionSection: React.FC = () => {
               </button>
             </div>
           ) : (
-            <Drop label={st.busy === 'import' ? 'Import en cours…' : '+ Importer ta vidéo montée'} accept="video/*" onFiles={(fs) => st.run('import', async () => st.setP(await api.upload(p.id, fs.slice(0, 1))))} />
+            <Drop label={st.busy === 'import' ? 'Import en cours…' : '+ Importer ta vidéo montée'} accept="video/*,.mp4,.mov,.m4v,.mkv,.avi,.webm,.mts,.3gp" onFiles={(fs) => st.run('import', () => importClips(p.id, fs.slice(0, 1), st.setP))} />
           )}
           <h3 style={{marginTop: 16}}>Ajouter un calque</h3>
           <div className="list">

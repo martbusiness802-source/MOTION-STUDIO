@@ -132,10 +132,10 @@ export const CreationSection: React.FC = () => {
                 <button className="b pri" disabled={running.some((j) => j.kind === 'transcription')} onClick={() => st.run('transcription', async () => (await st.flush(), void (await st.track(await api.transcribe(p.id, true)))))}>
                   {doc.voice.words ? 'Recaler sur la voix' : 'Transcrire et caler les scènes'}
                 </button>
-                <Drop label="Remplacer la voix off" accept="audio/*" onFiles={(fs) => st.run('voix', async () => (await st.flush(), st.setP(await api.voice(p.id, fs[0]))))} />
+                <Drop label="Remplacer la voix off" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4" onFiles={(fs) => st.run('voix', async () => (await st.flush(), st.setP(await api.voice(p.id, fs[0]))))} />
               </div>
             ) : (
-              <Drop label={st.busy === 'voix' ? 'Import…' : '+ Importer ta voix off (MP3 ElevenLabs, WAV…)'} accept="audio/*" onFiles={(fs) => st.run('voix', async () => (await st.flush(), st.setP(await api.voice(p.id, fs[0]))))} />
+              <Drop label={st.busy === 'voix' ? 'Import…' : '+ Importer ta voix off (MP3 ElevenLabs, WAV…)'} accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4" onFiles={(fs) => st.run('voix', async () => (await st.flush(), st.setP(await api.voice(p.id, fs[0]))))} />
             )}
             <p className="note" style={{marginTop: 10}}>
               Sans voix off, les scènes sont minutées à environ 0,4 s par mot pour un premier aperçu. Avec la voix, chaque mot apparaît pile quand il est dit.
@@ -156,7 +156,7 @@ export const CreationSection: React.FC = () => {
                   </button>
                 </>
               ) : (
-                <Drop small label="Ajouter" accept="audio/*" onFiles={(fs) => st.run('musique', async () => (await st.flush(), st.setP(await api.music(p.id, fs[0]))))} />
+                <Drop small label="Ajouter" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4" onFiles={(fs) => st.run('musique', async () => (await st.flush(), st.setP(await api.music(p.id, fs[0]))))} />
               )}
             </div>
             <div className="opt">

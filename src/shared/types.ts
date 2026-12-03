@@ -15,6 +15,8 @@ export type Clip = {
   height: number;
   fps: number;
   hasAudio: boolean;
+  /** Copie légère en H.264 pour l'aperçu, quand le navigateur ne lit pas l'original (HEVC 10 bits, ProRes…). */
+  proxy?: string;
   words?: Word[];
 };
 

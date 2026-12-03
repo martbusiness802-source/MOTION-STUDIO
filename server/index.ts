@@ -4,9 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {exec} from 'node:child_process';
-import {PORT, ROOT, WORKSPACE, BASE_URL} from './config';
+import {PORT, ROOT, WORKSPACE, BASE_URL, BROWSER} from './config';
 import {createProject, deleteProject, getJob, listJobs, listProjects, mediaDir, readProject, saveProject, startJob} from './store';
-import {probe} from './media';
+import {ensureBrowser} from '@remotion/renderer';
+import {makeProxy, needsProxy, probe} from './media';
 import {transcribeFile} from './transcribe';
 import {renderProject} from './render';
 import {retime} from '../src/shared/scenes';
@@ -49,6 +50,22 @@ const addClip = async (project: Project, file: string, name: string): Promise<Cl
   if (!info.hasVideo) throw new Error(`« ${name} » n’est pas une vidéo.`);
   const clip: Clip = {id: crypto.randomBytes(4).toString('hex'), file, name, duration: info.duration, width: info.width, height: info.height, fps: info.fps, hasAudio: info.hasAudio};
   project.clips.push(clip);
+  if (needsProxy(info.codec)) {
+    // Copie d'aperçu en arrière-plan : le navigateur ne sait pas toujours lire HEVC/ProRes.
+    const proxy = `apercu-${clip.id}.mp4`;
+    const dir = mediaDir(project.id);
+    makeProxy(path.join(dir, file), path.join(dir, proxy), info.vStream)
+      .then(async () => {
+        // Le projet est enregistré juste après l'ajout : on attend qu'il contienne le rush.
+        for (let i = 0; i < 20; i++) {
+          const p = readProject(project.id);
+          const c = p.clips.find((x) => x.id === clip.id);
+          if (c) return void ((c.proxy = proxy), saveProject(p));
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+      })
+      .catch((e) => console.error('[aperçu]', (e as Error).message));
+  }
   return clip;
 };
 
@@ -83,8 +100,18 @@ app.post(
   upload.array('files'),
   wrap(async (req) => {
     const p = readProject(req.params.id);
-    for (const f of (req.files as Express.Multer.File[]) ?? []) await addClip(p, f.filename, f.originalname);
-    return saveProject(p);
+    const errors: string[] = [];
+    for (const f of (req.files as Express.Multer.File[]) ?? []) {
+      try {
+        await addClip(p, f.filename, f.originalname);
+      } catch (e) {
+        errors.push((e as Error).message);
+        fs.rmSync(path.join(mediaDir(p.id), f.filename), {force: true});
+      }
+    }
+    saveProject(p);
+    if (errors.length) throw new Error(errors.join(' '));
+    return p;
   }),
 );
 
@@ -95,7 +122,7 @@ app.delete(
     const c = p.clips.find((x) => x.id === req.params.clipId);
     p.clips = p.clips.filter((x) => x.id !== req.params.clipId);
     p.settings.removedWords = [];
-    if (c) fs.rmSync(path.join(mediaDir(p.id), c.file), {force: true});
+    if (c) for (const f of [c.file, c.proxy]) if (f) fs.rmSync(path.join(mediaDir(p.id), f), {force: true});
     return saveProject(p);
   }),
 );
@@ -302,6 +329,11 @@ if (fs.existsSync(web)) {
   app.get(/^\/(?!api|media|sons|vendor|site\/).*/, (_req, res) => res.sendFile(path.join(web, 'index.html')));
 }
 
+// Filet de sécurité : une erreur imprévue (téléchargement raté, fichier illisible…)
+// fait échouer la tâche en cours, mais ne doit jamais éteindre MOTION Studio.
+process.on('unhandledRejection', (e) => console.error('[erreur non gérée]', e));
+process.on('uncaughtException', (e) => console.error('[erreur non gérée]', e));
+
 app.listen(PORT, () => {
   console.log(`\n  MOTION Studio est lancé : ${BASE_URL}`);
   console.log(`  Projets : ${WORKSPACE}`);
@@ -310,4 +342,7 @@ app.listen(PORT, () => {
     const cmd = process.platform === 'win32' ? `start "" "${BASE_URL}"` : process.platform === 'darwin' ? `open ${BASE_URL}` : `xdg-open ${BASE_URL}`;
     exec(cmd);
   }
+  // Prépare en arrière-plan le navigateur de rendu (téléchargé une seule fois),
+  // pour que le premier export ne reste pas bloqué.
+  if (!BROWSER) ensureBrowser({logLevel: 'error'}).catch((e) => console.error('[rendu] navigateur de rendu non téléchargé :', (e as Error).message));
 });

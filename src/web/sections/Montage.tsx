@@ -3,7 +3,7 @@ import {Player, PlayerRef} from '@remotion/player';
 import {Montage} from '../../remotion/Montage';
 import {computePlan, isFiller, norm} from '../../shared/plan';
 import {Format, Job, MontageSettings, Project, SubStyle} from '../../shared/types';
-import {api, Catalog, fmt, follow} from '../api';
+import {api, Catalog, fmt, follow, importClips} from '../api';
 
 const LAST = 'motion.dernierProjet';
 const store = {
@@ -203,7 +203,7 @@ export const MontageSection: React.FC = () => {
                 </button>
               </div>
             ))}
-            <Drop label={busy === 'import' ? 'Import en cours…' : '+ Importer des rushs (vidéos)'} accept="video/*" multiple onFiles={(fs) => run('import', async () => setP(await api.upload(p.id, fs)))} />
+            <Drop label={busy === 'import' ? 'Import en cours…' : '+ Importer des rushs (vidéos)'} accept="video/*,.mp4,.mov,.m4v,.mkv,.avi,.webm,.mts,.3gp" multiple onFiles={(fs) => run('import', () => importClips(p.id, fs, setP))} />
             <button className="b" disabled={!p.clips.length || transcribed || running.some((j) => j.kind === 'transcription')} onClick={() => run('transcription', async () => void (await track(await api.transcribe(p.id))))}>
               {transcribed ? 'Rushs transcrits' : 'Transcrire la voix'}
             </button>
@@ -220,7 +220,7 @@ export const MontageSection: React.FC = () => {
                   </button>
                 </>
               ) : (
-                <Drop small label="Ajouter" accept="audio/*" onFiles={(fs) => run('musique', async () => setP(await api.music(p.id, fs[0])))} />
+                <Drop small label="Ajouter" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4" onFiles={(fs) => run('musique', async () => setP(await api.music(p.id, fs[0])))} />
               )}
             </div>
           </div>
