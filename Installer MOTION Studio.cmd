@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText('%~f0',[Text.Encoding]::UTF8); iex ($s.Substring($s.IndexOf('#PS#'+'START')+11))"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText('%~f0',[Text.Encoding]::UTF8); iex ($s.Substring($s.IndexOf([char]10, $s.IndexOf('#PS#'+'START'))+1))"
 exit /b
 #PS#START
 $ErrorActionPreference = 'Continue'
@@ -41,6 +41,7 @@ try {
   Push-Location $dest
   & npm.cmd install --no-audit --no-fund | Out-Host
   if ($LASTEXITCODE -ne 0) { throw 'npm install a échoué.' }
+  if (-not (Test-Path 'node_modules\ffmpeg-static\ffmpeg.exe')) { throw 'ffmpeg (le moteur vidéo) n''a pas pu être téléchargé. Vérifie ta connexion internet puis relance ce fichier.' }
   & npm.cmd run build | Out-Host
   if ($LASTEXITCODE -ne 0) { throw 'La préparation de l''interface a échoué.' }
   Pop-Location

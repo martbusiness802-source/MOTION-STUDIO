@@ -38,7 +38,7 @@ if (-not (Test-Up)) {
   $before = (git rev-parse HEAD 2>$null)
   git pull --ff-only -q 2>$null | Out-Null
   $after = (git rev-parse HEAD 2>$null)
-  if ($before -ne $after -or -not (Test-Path 'node_modules') -or -not (Test-Path 'dist\web\index.html')) {
+  if ($before -ne $after -or -not (Test-Path 'node_modules\ffmpeg-static\ffmpeg.exe') -or -not (Test-Path 'dist\web\index.html')) {
     $splash.Controls[0].Text = "MOTION Studio`n`nMise à jour en cours…`n(une à deux minutes)"; [Windows.Forms.Application]::DoEvents()
     & npm.cmd install --no-audit --no-fund *> (Join-Path $data 'installation.log')
     & npm.cmd run build *>> (Join-Path $data 'installation.log')
